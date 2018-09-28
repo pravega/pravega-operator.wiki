@@ -30,7 +30,7 @@ spec:
 Create the `pravega-samples` Pod.
 
 ```
-$ kubectl create -f java.yaml
+$ kubectl create -f container.yaml
 ```
 
 Wait until the Pod is running.

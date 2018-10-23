@@ -10,7 +10,7 @@ pravega-pravega-controller             ClusterIP   10.31.247.134   <none>       
 
 Our Pravega controller is running on `10.31.247.134`.
 
-Let's create a simple Java container that will run an infinite loop to avoid it's termination. This will allow us to ssh into the container and run our samples.
+Let's create a simple Java container that will run an infinite loop to avoid its termination. This will allow us to ssh into the container and run our samples.
 
 Create a `container.yaml` with the following content.
 

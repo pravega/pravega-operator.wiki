@@ -1,9 +1,9 @@
 # Supported Upgrade Paths
-Till Operator version **0.4.x** only **minor **version upgrades are supported e.g. _0.4.0 -> 0.4.1_. 
+Till Operator version **0.4.x** only _minor _version upgrades were supported e.g. _0.4.0 -> 0.4.1_. 
 
-Starting Operator version 0.4.3 we also support major version upgrades for Pravega Operator.
+Starting Operator version `0.4.3` we also support major version upgrades for Pravega Operator.
  
-  `0.4.3 --> 0.5.0 `
+  `0.4.3 --> 0.5.0`
 
   `0.4.4 -->0.5.0`
 

@@ -29,7 +29,7 @@ Till Operator `0.4.4`, the Pravega CR at version `v1alpha1` includes Bookkeeper.
 Starting version `0.5.0`, Pravega CR **does not **include Bookkeeper and includes only Controller and Segment Store. Bookkeeper is moved out and is now a prerequisite for Pravega deployment.
 It can be installed separately either using [Bookkeeper-Operator](https://github.com/pravega/bookkeeper-operator) or some other means.
 
-2. CR conversion from version v1alpha1 to v1beta1
+2. CR conversion from `v1alpha1` to `v1beta1`
 
 When upgrading to Operator version `0.5.x`, it is necessary to migrate the Pravega CR Object from the old version `v1alpha1`[with Bookkeeper] to the new version `v1beta1`[without Bookkeeper]. 
 This is done by a _Conversion Webhook_ that gets triggered automatically when Operator is upgraded to 0.5.0.
@@ -67,8 +67,8 @@ A mutating webhook was no longer needed as "tag" field in Pravega Image Spec has
 
 ### Triggering the upgrade
 
-The upgrade to Operator 0.5.x can be triggered using the script `operatorUpgrade.sh` under `tools` folder.
-This script patches the Pravega Cluster CRD and creates necessary K8s artifacts needed by 0.5.0 Operator before triggering the upgrade by patching the image tag in Operator deployment.
+The upgrade to Operator 0.5.0, can be triggered using the script `operatorUpgrade.sh` under `tools` folder.
+This script patches the Pravega Cluster CRD and creates necessary K8s artifacts, needed by 0.5.0 Operator, prior to triggering the upgrade by updating the image tag in Operator deployment.
 
 ### Pre-requisites
 For Operator upgrade to version 0.5.0 to work, the following must be true:

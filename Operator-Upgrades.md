@@ -2,7 +2,8 @@
 Till Operator version **0.4.x** only **minor **version upgrades are supported e.g. _0.4.0 -> 0.4.1_. 
 Starting Operator version 0.4.3 we also support major version upgrades for Pravega Operator.
  
-  `0.4.3 --> 0.5.0 ` and 
+  `0.4.3 --> 0.5.0 `
+
   `0.4.4 -->0.5.0`
 
 # Upgrade Guide
@@ -17,7 +18,7 @@ The upgrade is handled as a [rolling update](https://kubernetes.io/docs/tutorial
 ## Upgrading from 0.4.x to 0.5.0
 
 ### What changed between 0.4.x to 0.5.0 ?
-A lot has changed between operator version _0.4.x_ and _0.5.0_. 
+A lot has changed between operator versions _0.4.x_ and _0.5.0_. 
 Here is a list of changes and their impact:
 
 1. The Pravega Cluster CRD
@@ -48,8 +49,8 @@ d. Sets owner references of all Pravega Cluster objects [_Controller Deployment,
 [ `kubectl delete pravegacluster <clustername>`]
 
 3. OpenAPIV3Schema Validation
-The new Pravega Cluster CRD includes OpenAPIV3Schema Validation for Pravega Cluster Schema for both version `v1alpha1` and `v1beta1`. This is required for enabling conversion from one version to another and without this a Conversion Web-hook invocation fails.
-
+Structural schemas are a requirement for Custom Resources in version `apiextensions.k8s.io/v1`, and not specifying one disables _ConversionWebhook_ feature in version `apiextensions.k8s.io/v1beta1`. As such, the new Pravega Cluster CRD includes OpenAPIV3Schema Validation for Pravega CRs for both versions `v1alpha1` and `v1beta1`. 
+See: https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/custom-resource-definitions/#specifying-a-structural-schema
 
 4. Controller Runtime Upgrade
 Controller Runtime library has been upgraded from 

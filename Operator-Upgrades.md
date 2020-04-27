@@ -1,16 +1,18 @@
 # Supported Upgrade Paths
 Till Operator version **0.4.x** only **minor **version upgrades are supported e.g. _0.4.0 -> 0.4.1_. 
-Starting Operator version 0.4.3 we also support major version upgrades for Pravega Operator 
-  0.4.3 --> 0.5.0 and 
-  0.4.4 -->0.5.0
+Starting Operator version 0.4.3 we also support major version upgrades for Pravega Operator.
+ 
+  `0.4.3 --> 0.5.0 ` and 
+  `0.4.4 -->0.5.0`
 
 # Upgrade Guide
 
 ## Upgrading till 0.4.4
-Till version 0.4.4, Pravega operator can be upgraded by modifying the image tag using kubectl edit, patch or apply..
+Till version 0.4.4, Pravega operator can be upgraded by modifying the image tag using kubectl edit, patch or apply...
+
 `$ kubectl edit <operator deployment name>`
 
-The upgrade is handled by Kubernetes and results in a new operator pod being created and he old one being terminated.
+The upgrade is handled as a [rolling update](https://kubernetes.io/docs/tutorials/kubernetes-basics/update/update-intro/) by Kubernetes and results in a new operator pod being created and he old one being terminated.
 
 ## Upgrading from 0.4.x to 0.5.0
 
@@ -19,12 +21,14 @@ A lot has changed between operator version _0.4.x_ and _0.5.0_.
 Here is a list of changes and their impact:
 
 1. The Pravega Cluster CRD
-Till operator `0.4.4`, the Pravega CRD is at version `v1alpha1` and includes Bookkeeper.
+
+Till Operator `0.4.4`, the Pravega CRD is at version `v1alpha1` and includes Bookkeeper.
 Starting version `0.5.0`, Pravega CRD **does not **include Bookkeeper and includes only Controller and Segment Store. Bookkeeper is moved out and is now a prerequisite for Pravega deployment.
 It can be installed separately either using [Bookkeeper-Operator](https://github.com/pravega/bookkeeper-operator) or some other means.
 
 2. Conversion from CR version v1alpha1 to v1beta1
-When upgrading to Opertator version `0.5.x`, it is necessary to migrate the Pravega CR object from the old version `v1alpha1`[with Bookkeeper] to the new version `v1beta1`[without Bookkeeper]. 
+
+When upgrading to Operator version `0.5.x`, it is necessary to migrate the Pravega CR Object from the old version `v1alpha1`[with Bookkeeper] to the new version `v1beta1`[without Bookkeeper]. 
 This is done by a _Conversion Webhook_ that gets triggered automatically when Operator is upgraded to 0.5.0.
 See:
 https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/custom-resource-definition-versioning/
@@ -36,9 +40,12 @@ a. Converts a Pravega CR `v1alpha1 `Object to `v1beta1 `Object by copying all va
 
 b. Creates a new Bookkeeper CR object based on the Bookkeeper [CRD](https://github.com/pravega/bookkeeper-operator/blob/master/deploy/crds/crd.yaml) and populates it with values from the Bookkeeper Spec in Pravega CR Object `v1alpha1`.
 
-c. Sets owner/controller reference of all Bookkeeper objects _[STS, ConfigMap, PVCs, PDB & Headless Service]_ to the new **Bookkeeper Cluster Object** and removes references to the Pravega Cluster Object. With this, all existing Bookkeeper artifacts are migrated to Bookkeeper Cluster from Pravega Cluster. The Bookkeeper Cluster object so created would be managed by a Bookkeeper Operator.
+c. Sets owner/controller reference of all Bookkeeper objects _[STS, ConfigMap, PVCs, PDB & Headless Service]_ to the new **Bookkeeper CR Object** and removes references to the Pravega CR Object. 
+With this, all existing Bookkeeper artifacts are migrated to Bookkeeper CR from Pravega CR. The Bookkeeper CR object so created is managed by a Bookkeeper Operator.
 
-d. Sets owner references of all Pravega Cluster objects [_Controller Deployment, Services, Config Maps, SegmentStore STS, Services, Config Maps etc..._] to APIVersion "pravega.pravega.io/v1beta1" from earlier "pravega.pravega.io/v1alpha1". This makes sure on deletion of Pravega Cluster Object [ `kubectl delete pravegacluster <clustername>`]
+d. Sets owner references of all Pravega Cluster objects [_Controller Deployment, Services, Config Maps, SegmentStore STS, Services, Config Maps etc..._] to APIVersion "pravega.pravega.io/v1beta1" from earlier "pravega.pravega.io/v1alpha1". This makes sure on deletion of Pravega CR Object 
+
+[ `kubectl delete pravegacluster <clustername>`]
 
 3. OpenAPIV3Schema Validation
 The new Pravega Cluster CRD includes OpenAPIV3Schema Validation for Pravega Cluster Schema for both version `v1alpha1` and `v1beta1`. This is required for enabling conversion from one version to another and without this a Conversion Web-hook invocation fails.

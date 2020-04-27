@@ -25,10 +25,11 @@ Here is a list of changes and their impact:
 
 1. The Pravega Cluster CRD
 
-Till Operator `0.4.4`, the Pravega CR at version `v1alpha1` includes Bookkeeper.
+Till Operator `0.4.4`, the Pravega CR (version `v1alpha1`) includes Bookkeeper.
 Starting version `0.5.0`, Pravega CR does **not** include Bookkeeper. 
 Bookkeeper is moved out and is now a prerequisite for Pravega deployment.
 It can be installed separately either using [Bookkeeper-Operator](https://github.com/pravega/bookkeeper-operator) or some other means.
+The `Bookkeeper` field in PravegaCluster Spec in version `v1alpha1` is replaced with field `BookkeeperUri` in version `v1beta1`.
 
 2. CR conversion from `v1alpha1` to `v1beta1`
 
@@ -63,9 +64,9 @@ See: https://book.kubebuilder.io/multiversion-tutorial/tutorial.html
 
 5. Mutating Webhook replaced with Validating Webhook
 
-The mutating webhook in operator(0.4.x) has been replaced with a validating webhook(0.5.x) that currently only validates pravega version information entered by the user. 
-This can be extended later to add more validations. 
-A mutating webhook was no longer needed as "tag" field in Pravega Image Spec has been removed in v1beta1 and only "version" field is now supported.
+The mutating webhook in operator(0.4.x) has been replaced with a validating webhook that validates pravega version information entered by the user. 
+This can be extended later to add more validations in the near future. 
+A mutating webhook was no longer needed as _tag_ field in PravegaImageSpec has been removed in `v1beta1` and only "version" field in the Pravega Spec is now supported.
 
 6. `Tier2` renamed to `LongTermStorage` in Pravega Spec
 

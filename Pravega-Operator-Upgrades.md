@@ -19,18 +19,39 @@ A lot has changed between operator version _0.4.x_ and _0.5.0_.
 Here is a list of changes and their impact:
 
 1. The Pravega Cluster CRD
-till operator `0.4.4` Pravega CRD is at version `v1alpha1` and includes Bookkeeper.
-Starting version `0.5.0`, Pravega Cluster CRD **does not **include Bookkeeper and includes only Controller and Segment Store. Bookkeeper is moved out and is now a prerequisite for Pravega deployment.
+Till operator `0.4.4`, the Pravega CRD is at version `v1alpha1` and includes Bookkeeper.
+Starting version `0.5.0`, Pravega CRD **does not **include Bookkeeper and includes only Controller and Segment Store. Bookkeeper is moved out and is now a prerequisite for Pravega deployment.
 It can be installed separately either using [Bookkeeper-Operator](https://github.com/pravega/bookkeeper-operator) or some other means.
 
 2. Conversion from CR version v1alpha1 to v1beta1
-Since operator versions till `0.4.4`, watch a Pravega CR object at version `v1alpha1`, when upgrading to Operator version `0.5.0` it is necessary to migrate the Pravega CR object from the old version `v1alpha1`[with Bookkeeper] to the new version `v1beta1`[without Bookkeeper]. 
-This is done by a "Conversion Webhook" that gets triggered automatically when user moves to the 0.5.x version of the Operator from a 0.4.x version.
-The Conversion Webhook is part of Pravega Operator code (starting release 0.5.0-rc1) and it does the following:
-a. 
+When upgrading to Opertator version `0.5.x`, it is necessary to migrate the Pravega CR object from the old version `v1alpha1`[with Bookkeeper] to the new version `v1beta1`[without Bookkeeper]. 
+This is done by a _Conversion Webhook_ that gets triggered automatically when Operator is upgraded to 0.5.0.
+See:
+https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/custom-resource-definition-versioning/
+https://book.kubebuilder.io/multiversion-tutorial/tutorial.html
 
-3. Addition on OpenAPIV3Schema Validation
+The Conversion Webhook is part of Pravega Operator code (_starting 0.5.0-rc1_) and it does the following:
+
+a. Converts a Pravega CR `v1alpha1 `Object to `v1beta1 `Object by copying all values in the Pravega Spec for Controller, SegmentStore, Tier2 (LongTermStorage) etc...
+
+b. Creates a new Bookkeeper CR object based on the Bookkeeper [CRD](https://github.com/pravega/bookkeeper-operator/blob/master/deploy/crds/crd.yaml) and populates it with values from the Bookkeeper Spec in Pravega CR Object `v1alpha1`.
+
+c. Sets owner/controller reference of all Bookkeeper objects _[STS, ConfigMap, PVCs, PDB & Headless Service]_ to the new **Bookkeeper Cluster Object** and removes references to the Pravega Cluster Object. With this, all existing Bookkeeper artifacts are migrated to Bookkeeper Cluster from Pravega Cluster. The Bookkeeper Cluster object so created would be managed by a Bookkeeper Operator.
+
+d. Sets owner references of all Pravega Cluster objects [_Controller Deployment, Services, Config Maps, SegmentStore STS, Services, Config Maps etc..._] to APIVersion "pravega.pravega.io/v1beta1" from earlier "pravega.pravega.io/v1alpha1". This makes sure on deletion of Pravega Cluster Object [ `kubectl delete pravegacluster <clustername>`]
+
+3. OpenAPIV3Schema Validation
+The new Pravega Cluster CRD includes OpenAPIV3Schema Validation for Pravega Cluster Schema for both version `v1alpha1` and `v1beta1`. This is required for enabling conversion from one version to another and without this a Conversion Web-hook invocation fails.
+
+
 4. Controller Runtime Upgrade
-
+Controller Runtime library has been upgraded from 
 
 ### Triggering the upgrade
+
+### Pre-requisites
+For Operator upgrade to version 0.5.0 to work, the following must be true:
+1. The Kubernetes Server version must be atleast 1.15, since WebhookConversion is a beta feature and enabled by default starting Kubernetes server version 1.15+ 
+See: https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/custom-resource-definition-versioning/#webhook-conversion
+2. The webhook service runs on a TLS port and hence CertManager or some other certificate management solution must be deployed on the same Kubernetes Server for managing service certificates. In the script we assume user has [cert-manager](https://cert-manager.io/docs/installation/kubernetes/) installed but any other cert management solution can also be used.
+3. 

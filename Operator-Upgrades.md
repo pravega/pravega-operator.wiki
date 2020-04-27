@@ -89,20 +89,19 @@ See: https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/cus
 The upgrade to Operator 0.5.0, can be triggered using the script `operatorUpgrade.sh` under `tools` folder.
 This script patches the Pravega Cluster CRD and creates necessary K8s artifacts, needed by 0.5.0 Operator, prior to triggering the upgrade by updating the image tag in Operator deployment.
 
-Note that after triggering the upgrade, the new pravega operator pod starts the conversion of Pravega CR from version `v1alpha1` to `v1beta1`. These logs in the new p-operator pod indicate that a conversion was attempted and completed successfully:
+Post triggering the upgrade, the new pravega operator pod starts the conversion of Pravega CR from version `v1alpha1` to `v1beta1`. These logs in the new p-operator pod indicate that a conversion was attempted and completed successfully:
 
-"Converting Pravega CR version from v1alpha1 to v1beta1"
-
+"_Converting Pravega CR version from v1alpha1 to v1beta1_"
 
 eventually followed by message:
 
-"Version migration completed successfully."
+"_Version migration completed successfully._"
 
 The execution of version conversion code in operator takes from a few secs upto a minute. 
 But for these changes to take effect on Kubernetes server, it may take upto 8-10 minutes. 
 During this period, resource requests on the pravegacluster object (`kubectl get` and `kubectl describe` calls) will fail and this is expected.
 
-Once conversion completes, these requests should reflect appropriate values and status for Pravega and Bookkeeper Cluster Objects.
+Once conversion completes on server, these requests should reflect appropriate values and status for Pravega and Bookkeeper CR Objects.
 
 ### Migrating out of Pravega CR `v1alpha1`
 Operator 0.5.0 watches and reconciles only `v1beta1` Pravega CR and not `v1alpha1`. After all Pravega Clusters in a given K8s Cluster have migrated to version `v1beta1` the `served:` flag for version `v1alpha1` can be set to `false` in the [PravegaCRD](https://github.com/pravega/pravega-operator/blob/v0.5.0-rc1/tools/manifest_files/crd.yaml#L308) to indicate this is no longer a supported Pravega CR version.

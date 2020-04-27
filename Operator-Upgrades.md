@@ -41,7 +41,7 @@ The Conversion Webhook is part of Pravega Operator code (_starting 0.5.0-rc1_) a
 
   a. Converts a Pravega CR `v1alpha1 `Object to `v1beta1 `Object by copying all values in the Pravega Spec for Controller, SegmentStore, Tier2 (LongTermStorage) etc...
 
-  b. Creates a new Bookkeeper CR object based on the Bookkeeper [CRD](https://github.com/pravega/bookkeeper-operator/blob/master/deploy/crds/crd.yaml) and populates it with values from the Bookkeeper Spec in Pravega CR Object `v1alpha1`.
+  b. Creates a new Bookkeeper CR object based on the Bookkeeper [CRD](https://github.com/pravega/bookkeeper-operator/blob/master/deploy/crds/crd.yaml) and populates it with values from the Bookkeeper Spec in Pravega CR Object `v1alpha1`. The name & namespace of this object is as that of Pravega CR object.
 
   c. Sets owner/controller reference of all Bookkeeper objects _[STS, ConfigMap, PVCs, PDB & Headless Service]_ to the new _Bookkeeper CR Object_ and removes references to the _Pravega CR Object_. 
 With this, all existing Bookkeeper artifacts are migrated to Bookkeeper CR from Pravega CR. The Bookkeeper CR object so created, should be managed by a Bookkeeper Operator.
@@ -90,14 +90,19 @@ The upgrade to Operator 0.5.0, can be triggered using the script `operatorUpgrad
 This script patches the Pravega Cluster CRD and creates necessary K8s artifacts, needed by 0.5.0 Operator, prior to triggering the upgrade by updating the image tag in Operator deployment.
 
 Note that after triggering the upgrade, the new pravega operator pod starts the conversion of Pravega CR from version `v1alpha1` to `v1beta1`. These logs in the new p-operator pod indicate that a conversion was attempted and completed successfully:
+
 "Converting Pravega CR version from v1alpha1 to v1beta1"
-. . .
-eventually followed by this message:
+
+
+eventually followed by message:
+
 "Version migration completed successfully."
 
-The execution of version conversion code in operator takes from a few secs upto a minutes. 
+The execution of version conversion code in operator takes from a few secs upto a minute. 
 But for these changes to take effect on Kubernetes server, it may take upto 8-10 minutes. 
-During this period, resource requests (`kubectl get` and `kubectl describe` calls) on the pravegacluster object will fail and this is expected.
+During this period, resource requests on the pravegacluster object (`kubectl get` and `kubectl describe` calls) will fail and this is expected.
+
+Once conversion completes, these requests should reflect appropriate values and status for Pravega and Bookkeeper Cluster Objects.
 
 ### Migrating out of Pravega CR `v1alpha1`
 Operator 0.5.0 watches and reconciles only `v1beta1` Pravega CR and not `v1alpha1`. After all Pravega Clusters in a given K8s Cluster have migrated to version `v1beta1` the `served:` flag for version `v1alpha1` can be set to `false` in the [PravegaCRD](https://github.com/pravega/pravega-operator/blob/v0.5.0-rc1/tools/manifest_files/crd.yaml#L308) to indicate this is no longer a supported Pravega CR version.

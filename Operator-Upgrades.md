@@ -69,16 +69,20 @@ In Pravega Spec, field "Tier2" has been renamed to LongTermStorage.
 During upgrade the version conversion code takes care of migrating values mentioned inside `Tier2` in `v1alpha1` to field `LongTermStorage` in `v1beta1` as there is no `Tier2` feild in v1beta1.
 
 ### Pre-requisites
+
 For upgrading Operator to version 0.5.0, the following must be true:
-1. The Kubernetes Server version must be atleast 1.15, since WebhookConversion is a beta feature and enabled by default starting Kubernetes server version 1.15+ 
+1. The Kubernetes Server version must be at least 1.15, (WebhookConversion is a beta feature in Kubernetes 1.15)
 See: https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/custom-resource-definition-versioning/#webhook-conversion
-2. The webhook service runs on a TLS port and hence CertManager or some other certificate management solution must be deployed on the same Kubernetes Server for managing service certificates. In the script we assume user has [cert-manager](https://cert-manager.io/docs/installation/kubernetes/) installed but any other cert management solution can also be used.
-3. [Bookkeeper Operator](https://github.com/pravega/bookkeeper-operator/tree/master/charts/bookkeeper-operator) must be pre-installed in the same Kubernetes cluster in the same namespace as Pravega Operator, prior to starting the upgrade.
+
+2. CertManager or some other certificate management solution must be deployed for managing webhook service certificates. In the script we assume user has [cert-manager](https://cert-manager.io/docs/installation/kubernetes/) installed but any other cert management solution can also be used.
+Installing cert-manager: https://cert-manager.io/docs/installation/kubernetes/
+
+3. [Bookkeeper Operator](https://github.com/pravega/bookkeeper-operator/tree/master/charts/bookkeeper-operator) must be pre-installed in the same Kubernetes cluster in the same namespace as Pravega Operator, prior to triggering the upgrade.
 
 ### Triggering the upgrade
 
 The upgrade to Operator 0.5.0, can be triggered using the script `operatorUpgrade.sh` under `tools` folder.
 This script patches the Pravega Cluster CRD and creates necessary K8s artifacts, needed by 0.5.0 Operator, prior to triggering the upgrade by updating the image tag in Operator deployment.
 
-### Migrating out of Pravega CR version v1alpha1
+### Migrating out of Pravega CR `v1alpha1`
 Operator 0.5.0 watches and reconciles only `v1beta1` Pravega CR and not `v1alpha1`. After all Pravega Clusters in a given K8s Cluster have migrated to version `v1beta1` the `served:` flag for version `v1alpha1` can be set to `false` to indicate this is no longer a supported Pravega CR version for that K8s Cluster.

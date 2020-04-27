@@ -49,23 +49,27 @@ With this, all existing Bookkeeper artifacts are migrated to Bookkeeper CR from 
   d. Sets owner references of all Pravega Cluster objects [_Controller Deployment, Services, Config Maps, SegmentStore STS, Services, Config Maps etc..._] to APIVersion "pravega.pravega.io/v1beta1" from earlier "pravega.pravega.io/v1alpha1". This makes sure on deletion of Pravega CR Object, all these artifacts are also deleted
 
 3. OpenAPIV3Schema Validation
-Structural schemas are a requirement for Custom Resources [starting `apiextensions.k8s.io/v1`], and not specifying one disables _ConversionWebhook_ feature in version `apiextensions.k8s.io/v1beta1`. 
+
+Structural schemas are a requirement for Custom Resources [_starting `apiextensions.k8s.io/v1`_], and not specifying one disables _ConversionWebhook_ feature in version `_apiextensions.k8s.io/v1beta1_`. 
 As such, the new Pravega Cluster CRD includes OpenAPIV3Schema Validation for Pravega CRs for both versions `v1alpha1` and `v1beta1`. 
 See: https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/custom-resource-definitions/#specifying-a-structural-schema
 
-4. Controller Runtime 
+4. Controller Runtime upgrade 
+
 Controller Runtime library has been upgraded from v0.1.8 to v0.5.1 as the older one does not support conversion webhooks.
 The operator uses hub-spokes model in controller-runtime to achieve version conversion.
 
 See: https://book.kubebuilder.io/multiversion-tutorial/tutorial.html
 
 5. Mutating Webhook replaced with Validating Webhook
+
 The mutating webhook in operator(0.4.x) has been replaced with a validating webhook(0.5.x) that currently only validates pravega version information entered by the user. 
 This can be extended later to add more validations. 
 A mutating webhook was no longer needed as "tag" field in Pravega Image Spec has been removed in v1beta1 and only "version" field is now supported.
 
-6. Tier2 renamed LongTermStorage
-In Pravega Spec, field "Tier2" has been renamed to LongTermStorage. 
+6. `Tier2` renamed to `LongTermStorage` in Pravega Spec
+
+The field "Tier2" in Pravega Spec has been renamed to LongTermStorage in `v1beta1`.
 During upgrade the version conversion code takes care of migrating values mentioned inside `Tier2` in `v1alpha1` to field `LongTermStorage` in `v1beta1` as there is no `Tier2` feild in v1beta1.
 
 ### Pre-requisites
@@ -74,7 +78,8 @@ For upgrading Operator to version 0.5.0, the following must be true:
 1. The Kubernetes Server version must be at least 1.15, (WebhookConversion is a beta feature in Kubernetes 1.15)
 See: https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/custom-resource-definition-versioning/#webhook-conversion
 
-2. CertManager or some other certificate management solution must be deployed for managing webhook service certificates. In the script we assume user has [cert-manager](https://cert-manager.io/docs/installation/kubernetes/) installed but any other cert management solution can also be used.
+2. Cert-Manager or some other certificate management solution must be deployed for managing webhook service certificates. The upgrade trigger script assume user has [cert-manager](https://cert-manager.io/docs/installation/kubernetes/) installed but any other cert management solution can also be used and script would need to be modified accordingly.
+
 Installing cert-manager: https://cert-manager.io/docs/installation/kubernetes/
 
 3. [Bookkeeper Operator](https://github.com/pravega/bookkeeper-operator/tree/master/charts/bookkeeper-operator) must be pre-installed in the same Kubernetes cluster in the same namespace as Pravega Operator, prior to triggering the upgrade.

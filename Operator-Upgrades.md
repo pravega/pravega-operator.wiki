@@ -80,9 +80,9 @@ See: https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/cus
 
 2. Cert-Manager or some other certificate management solution must be deployed for managing webhook service certificates. The upgrade trigger script assume user has [cert-manager](https://cert-manager.io/docs/installation/kubernetes/) installed but any other cert management solution can also be used and script would need to be modified accordingly.
 
-Installing cert-manager: https://cert-manager.io/docs/installation/kubernetes/
+  Installing cert-manager: https://cert-manager.io/docs/installation/kubernetes/
 
-3. [Bookkeeper Operator](https://github.com/pravega/bookkeeper-operator/tree/master/charts/bookkeeper-operator) must be pre-installed in the same Kubernetes cluster in the same namespace as Pravega Operator, prior to triggering the upgrade.
+3. [Bookkeeper Operator](https://github.com/pravega/bookkeeper-operator/tree/master/charts/bookkeeper-operator) must be deployed in the same namespace as Pravega Operator, prior to triggering the upgrade.
 
 ### Triggering the upgrade
 

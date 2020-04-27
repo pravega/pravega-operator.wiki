@@ -1,5 +1,6 @@
 # Supported Upgrade Paths
 Till Operator version **0.4.x** only **minor **version upgrades are supported e.g. _0.4.0 -> 0.4.1_. 
+
 Starting Operator version 0.4.3 we also support major version upgrades for Pravega Operator.
  
   `0.4.3 --> 0.5.0 `
@@ -19,21 +20,21 @@ The upgrade is handled as a [rolling update](https://kubernetes.io/docs/tutorial
 
 ### What changed between 0.4.x to 0.5.0 ?
 A lot has changed between operator versions _0.4.x_ and _0.5.0_. 
+
 Here is a list of changes and their impact:
 
 1. The Pravega Cluster CRD
 
-Till Operator `0.4.4`, the Pravega CRD is at version `v1alpha1` and includes Bookkeeper.
-Starting version `0.5.0`, Pravega CRD **does not **include Bookkeeper and includes only Controller and Segment Store. Bookkeeper is moved out and is now a prerequisite for Pravega deployment.
+Till Operator `0.4.4`, the Pravega CR at version `v1alpha1` includes Bookkeeper.
+Starting version `0.5.0`, Pravega CR **does not **include Bookkeeper and includes only Controller and Segment Store. Bookkeeper is moved out and is now a prerequisite for Pravega deployment.
 It can be installed separately either using [Bookkeeper-Operator](https://github.com/pravega/bookkeeper-operator) or some other means.
 
-2. Conversion from CR version v1alpha1 to v1beta1
+2. CR conversion from version v1alpha1 to v1beta1
 
 When upgrading to Operator version `0.5.x`, it is necessary to migrate the Pravega CR Object from the old version `v1alpha1`[with Bookkeeper] to the new version `v1beta1`[without Bookkeeper]. 
 This is done by a _Conversion Webhook_ that gets triggered automatically when Operator is upgraded to 0.5.0.
 See:
 https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/custom-resource-definition-versioning/
-https://book.kubebuilder.io/multiversion-tutorial/tutorial.html
 
 The Conversion Webhook is part of Pravega Operator code (_starting 0.5.0-rc1_) and it does the following:
 
@@ -49,17 +50,29 @@ d. Sets owner references of all Pravega Cluster objects [_Controller Deployment,
 [ `kubectl delete pravegacluster <clustername>`]
 
 3. OpenAPIV3Schema Validation
-Structural schemas are a requirement for Custom Resources in version `apiextensions.k8s.io/v1`, and not specifying one disables _ConversionWebhook_ feature in version `apiextensions.k8s.io/v1beta1`. As such, the new Pravega Cluster CRD includes OpenAPIV3Schema Validation for Pravega CRs for both versions `v1alpha1` and `v1beta1`. 
+Structural schemas are a requirement for Custom Resources [starting `apiextensions.k8s.io/v1`], and not specifying one disables _ConversionWebhook_ feature in version `apiextensions.k8s.io/v1beta1`. 
+As such, the new Pravega Cluster CRD includes OpenAPIV3Schema Validation for Pravega CRs for both versions `v1alpha1` and `v1beta1`. 
 See: https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/custom-resource-definitions/#specifying-a-structural-schema
 
 4. Controller Runtime Upgrade
-Controller Runtime library has been upgraded from 
+Controller Runtime library has been upgraded from v0.1.8 to v0.5.1 as the older one does not support conversion webhooks.
+The operator uses hub-spokes model in controller-runtime to achieve version conversion.
+
+See: https://book.kubebuilder.io/multiversion-tutorial/tutorial.html
+
+5. Mutating Webhook replaced with Validating Webhook
+The mutating webhook in operator(0.4.x) has been replaced with a validating webhook(0.5.x) that currently only validates pravega version information entered by the user. 
+This can be extended later to add more validations. 
+A mutating webhook was no longer needed as "tag" field in Pravega Image Spec has been removed in v1beta1 and only "version" field is now supported.
 
 ### Triggering the upgrade
+
+The upgrade to Operator 0.5.x can be triggered using the script `operatorUpgrade.sh` under `tools` folder.
+This script patches the Pravega Cluster CRD and creates necessary K8s artifacts needed by 0.5.0 Operator before triggering the upgrade by patching the image tag in Operator deployment.
 
 ### Pre-requisites
 For Operator upgrade to version 0.5.0 to work, the following must be true:
 1. The Kubernetes Server version must be atleast 1.15, since WebhookConversion is a beta feature and enabled by default starting Kubernetes server version 1.15+ 
 See: https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/custom-resource-definition-versioning/#webhook-conversion
 2. The webhook service runs on a TLS port and hence CertManager or some other certificate management solution must be deployed on the same Kubernetes Server for managing service certificates. In the script we assume user has [cert-manager](https://cert-manager.io/docs/installation/kubernetes/) installed but any other cert management solution can also be used.
-3. 
+3. [Bookkeeper Operator](https://github.com/pravega/bookkeeper-operator/tree/master/charts/bookkeeper-operator) must be pre-installed in the same Kubernetes cluster in the same namespace as Pravega Operator, prior to starting the upgrade.

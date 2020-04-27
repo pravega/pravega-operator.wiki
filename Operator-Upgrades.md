@@ -26,7 +26,8 @@ Here is a list of changes and their impact:
 1. The Pravega Cluster CRD
 
 Till Operator `0.4.4`, the Pravega CR at version `v1alpha1` includes Bookkeeper.
-Starting version `0.5.0`, Pravega CR **does not **include Bookkeeper and includes only Controller and Segment Store. Bookkeeper is moved out and is now a prerequisite for Pravega deployment.
+Starting version `0.5.0`, Pravega CR does **not** include Bookkeeper. 
+Bookkeeper is moved out and is now a prerequisite for Pravega deployment.
 It can be installed separately either using [Bookkeeper-Operator](https://github.com/pravega/bookkeeper-operator) or some other means.
 
 2. CR conversion from `v1alpha1` to `v1beta1`

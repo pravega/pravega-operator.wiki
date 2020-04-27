@@ -18,7 +18,7 @@ The upgrade is handled as a [rolling update](https://kubernetes.io/docs/tutorial
 
 ## Upgrading from 0.4.x to 0.5.0
 
-### What changed between 0.4.x to 0.5.0 ?
+### What changed between 0.4.x and 0.5.0 ?
 A lot has changed between operator versions _0.4.x_ and _0.5.0_. 
 
 Here is a list of changes and their impact:
@@ -53,7 +53,7 @@ Structural schemas are a requirement for Custom Resources [starting `apiextensio
 As such, the new Pravega Cluster CRD includes OpenAPIV3Schema Validation for Pravega CRs for both versions `v1alpha1` and `v1beta1`. 
 See: https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/custom-resource-definitions/#specifying-a-structural-schema
 
-4. Controller Runtime Upgrade
+4. Controller Runtime 
 Controller Runtime library has been upgraded from v0.1.8 to v0.5.1 as the older one does not support conversion webhooks.
 The operator uses hub-spokes model in controller-runtime to achieve version conversion.
 
@@ -63,6 +63,14 @@ See: https://book.kubebuilder.io/multiversion-tutorial/tutorial.html
 The mutating webhook in operator(0.4.x) has been replaced with a validating webhook(0.5.x) that currently only validates pravega version information entered by the user. 
 This can be extended later to add more validations. 
 A mutating webhook was no longer needed as "tag" field in Pravega Image Spec has been removed in v1beta1 and only "version" field is now supported.
+
+6. Tier2 renamed LongTermStorage
+In Pravega Spec, field "Tier2" has been renamed to LongTermStorage. 
+During upgrade the version conversion code takes care of migrating values mentioned inside `Tier2` in `v1alpha1` to field `LongTermStorage` in `v1beta1` as there is no `Tier2` feild in v1beta1.
+
+**Note**
+
+Operator 0.5.0 watches and reconciles only `v1beta1` Pravega CR and not `v1alpha1`. Hence after all Pravega Clusters in a given Kubernetes Cluster have been migrated to version `v1beta1` the `served:` flag for version `v1alpha1` can be set to `false` to indicate this is no longer a supported Pravega CR version
 
 ### Pre-requisites
 For Operator upgrade to version 0.5.0 to work, the following must be true:

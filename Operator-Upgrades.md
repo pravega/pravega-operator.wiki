@@ -42,12 +42,10 @@ a. Converts a Pravega CR `v1alpha1 `Object to `v1beta1 `Object by copying all va
 
 b. Creates a new Bookkeeper CR object based on the Bookkeeper [CRD](https://github.com/pravega/bookkeeper-operator/blob/master/deploy/crds/crd.yaml) and populates it with values from the Bookkeeper Spec in Pravega CR Object `v1alpha1`.
 
-c. Sets owner/controller reference of all Bookkeeper objects _[STS, ConfigMap, PVCs, PDB & Headless Service]_ to the new **Bookkeeper CR Object** and removes references to the Pravega CR Object. 
-With this, all existing Bookkeeper artifacts are migrated to Bookkeeper CR from Pravega CR. The Bookkeeper CR object so created is managed by a Bookkeeper Operator.
+c. Sets owner/controller reference of all Bookkeeper objects _[STS, ConfigMap, PVCs, PDB & Headless Service]_ to the new _Bookkeeper CR Object_ and removes references to the _Pravega CR Object_. 
+With this, all existing Bookkeeper artifacts are migrated to Bookkeeper CR from Pravega CR. The Bookkeeper CR object so created, should be managed by a Bookkeeper Operator.
 
-d. Sets owner references of all Pravega Cluster objects [_Controller Deployment, Services, Config Maps, SegmentStore STS, Services, Config Maps etc..._] to APIVersion "pravega.pravega.io/v1beta1" from earlier "pravega.pravega.io/v1alpha1". This makes sure on deletion of Pravega CR Object 
-
-[ `kubectl delete pravegacluster <clustername>`]
+d. Sets owner references of all Pravega Cluster objects [_Controller Deployment, Services, Config Maps, SegmentStore STS, Services, Config Maps etc..._] to APIVersion "pravega.pravega.io/v1beta1" from earlier "pravega.pravega.io/v1alpha1". This makes sure on deletion of Pravega CR Object, all these artifacts are also deleted
 
 3. OpenAPIV3Schema Validation
 Structural schemas are a requirement for Custom Resources [starting `apiextensions.k8s.io/v1`], and not specifying one disables _ConversionWebhook_ feature in version `apiextensions.k8s.io/v1beta1`. 
@@ -65,14 +63,16 @@ The mutating webhook in operator(0.4.x) has been replaced with a validating webh
 This can be extended later to add more validations. 
 A mutating webhook was no longer needed as "tag" field in Pravega Image Spec has been removed in v1beta1 and only "version" field is now supported.
 
-### Triggering the upgrade
-
-The upgrade to Operator 0.5.0, can be triggered using the script `operatorUpgrade.sh` under `tools` folder.
-This script patches the Pravega Cluster CRD and creates necessary K8s artifacts, needed by 0.5.0 Operator, prior to triggering the upgrade by updating the image tag in Operator deployment.
-
 ### Pre-requisites
 For Operator upgrade to version 0.5.0 to work, the following must be true:
 1. The Kubernetes Server version must be atleast 1.15, since WebhookConversion is a beta feature and enabled by default starting Kubernetes server version 1.15+ 
 See: https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/custom-resource-definition-versioning/#webhook-conversion
 2. The webhook service runs on a TLS port and hence CertManager or some other certificate management solution must be deployed on the same Kubernetes Server for managing service certificates. In the script we assume user has [cert-manager](https://cert-manager.io/docs/installation/kubernetes/) installed but any other cert management solution can also be used.
 3. [Bookkeeper Operator](https://github.com/pravega/bookkeeper-operator/tree/master/charts/bookkeeper-operator) must be pre-installed in the same Kubernetes cluster in the same namespace as Pravega Operator, prior to starting the upgrade.
+
+### Triggering the upgrade
+
+The upgrade to Operator 0.5.0, can be triggered using the script `operatorUpgrade.sh` under `tools` folder.
+This script patches the Pravega Cluster CRD and creates necessary K8s artifacts, needed by 0.5.0 Operator, prior to triggering the upgrade by updating the image tag in Operator deployment.
+
+

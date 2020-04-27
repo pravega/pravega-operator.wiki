@@ -1,8 +1,8 @@
 # Supported Upgrade Paths
-Till Operator version **0.4.x** only minor version upgrades are supported e.g. **0.4.0 -> 0.4.1**. 
+Till Operator version **0.4.x** only **minor **version upgrades are supported e.g. _0.4.0 -> 0.4.1_. 
 Starting Operator version 0.4.3 we also support major version upgrades for Pravega Operator 
-**0.4.3 --> 0.5.0** and 
-**0.4.4 -->0.5.0**
+  0.4.3 --> 0.5.0 and 
+  0.4.4 -->0.5.0
 
 # Upgrade Guide
 
@@ -16,10 +16,11 @@ The upgrade is handled by Kubernetes and results in a new operator pod being cre
 
 ### What changed between 0.4.x to 0.5.0 ?
 A lot has changed between operator version _0.4.x_ and _0.5.0_. 
-Here is a list of changes with their impact:
-1. The Pravega Cluster CRD: 
-Pravega CRD is at version `v1alpha1` till operator `0.4.4` and Bookkeeper is part of the Pravega CRD.
-Starting version `0.5.0`, Pravega Cluster CRD does not include Bookkeeper and includes only Controller and Segment Store. Bookkeeper is moved out and is now a prerequisite for Pravega deployment.
+Here is a list of changes and their impact:
+
+1. The Pravega Cluster CRD
+till operator `0.4.4` Pravega CRD is at version `v1alpha1` and includes Bookkeeper.
+Starting version `0.5.0`, Pravega Cluster CRD **does not **include Bookkeeper and includes only Controller and Segment Store. Bookkeeper is moved out and is now a prerequisite for Pravega deployment.
 It can be installed separately either using [Bookkeeper-Operator](https://github.com/pravega/bookkeeper-operator) or some other means.
 
 2. Conversion from CR version v1alpha1 to v1beta1

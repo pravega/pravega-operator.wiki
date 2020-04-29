@@ -14,7 +14,7 @@ Till version 0.4.4, Pravega operator can be upgraded by modifying the image tag 
 
 `$ kubectl edit <operator deployment name>`
 
-The upgrade is handled as a [rolling update](https://kubernetes.io/docs/tutorials/kubernetes-basics/update/update-intro/) by Kubernetes and results in a new operator pod being created and he old one being terminated.
+The upgrade is handled as a [rolling update](https://kubernetes.io/docs/tutorials/kubernetes-basics/update/update-intro/) by Kubernetes and results in a new operator pod being created and the old one being terminated.
 
 ## Upgrading from 0.4.x to 0.5.0
 

@@ -90,7 +90,12 @@ See: https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/cus
 The upgrade to Operator 0.5.0, can be triggered using the script `operatorUpgrade.sh` under `tools` folder.
 This script patches the Pravega Cluster CRD and creates necessary K8s artifacts, needed by 0.5.0 Operator, prior to triggering the upgrade by updating the image tag in Operator deployment.
 
-Post triggering the upgrade, the new pravega operator pod starts the conversion of Pravega CR from version `v1alpha1` to `v1beta1`. These logs in the new p-operator pod indicate that a conversion was attempted and completed successfully:
+### How to check for successful upgrade completion
+
+As in earlier cases, upgrading to operator version `0.5.0`, causes the old operator pod to be terminated and a new operator pod (_with image 0.5.0_) to be created.
+
+The new pravega operator immediately detects that the stored version of Pravega CR(`v1alpha1`) is different from the watched version(`v1beta1`) and triggers the conversion webhook for converting the CR from `v1alpha1` to `v1beta1`.
+These logs in the new p-operator pod indicate that a conversion was attempted and completed successfully:
 
 "_Converting Pravega CR version from v1alpha1 to v1beta1_"
 
@@ -103,6 +108,8 @@ But for these changes to take effect on Kubernetes server, it may take upto 8-10
 During this period, resource requests on the pravegacluster object (`kubectl get` and `kubectl describe` calls) will fail and this is expected.
 
 Once conversion completes on server, these requests should reflect appropriate values and status for Pravega and Bookkeeper CR Objects.
+
+Till CR conversion has completed on Kubernetes server (_detected by a successful_ `kubectl get/describe pravegacluster <clustername>`) the no **scale/update/delete** operations should be attempted on Pravega/Bookkeeper clusters as this can mess up with the conversion process and leave the cluster in an **inconsistent **state.
 
 ### Migrating out of Pravega CR `v1alpha1`
 Operator 0.5.0 watches and reconciles only `v1beta1` Pravega CR and not `v1alpha1`. After all Pravega Clusters in a given K8s Cluster have migrated to version `v1beta1` the `served:` flag for version `v1alpha1` can be set to `false` in the [PravegaCRD](https://github.com/pravega/pravega-operator/blob/v0.5.0-rc1/tools/manifest_files/crd.yaml#L308) to indicate this is no longer a supported Pravega CR version.

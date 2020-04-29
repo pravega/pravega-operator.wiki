@@ -109,7 +109,9 @@ During this period, resource requests on the pravegacluster object (`kubectl get
 
 Once conversion completes on server, these requests should reflect appropriate values and status for Pravega and Bookkeeper CR Objects.
 
-Till CR conversion has completed on Kubernetes server (_detected by a successful_ `kubectl get/describe pravegacluster <clustername>`) the no **scale/update/delete** operations should be attempted on Pravega/Bookkeeper clusters as this can mess up with the conversion process and leave the cluster in an **inconsistent **state.
+**Note:**
+
+Till Pravega CR conversion has completed on Kubernetes server (_detected by a successful_ `kubectl get/describe pravegacluster <clustername>`) the no **scale/update/delete** operations should be attempted on **Pravega/Bookkeeper** clusters as this can mess up with the conversion process and leave the cluster in an **inconsistent **state.
 
 ### Migrating out of Pravega CR `v1alpha1`
 Operator 0.5.0 watches and reconciles only `v1beta1` Pravega CR and not `v1alpha1`. After all Pravega Clusters in a given K8s Cluster have migrated to version `v1beta1` the `served:` flag for version `v1alpha1` can be set to `false` in the [PravegaCRD](https://github.com/pravega/pravega-operator/blob/v0.5.0-rc1/tools/manifest_files/crd.yaml#L308) to indicate this is no longer a supported Pravega CR version.

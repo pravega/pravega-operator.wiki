@@ -49,6 +49,8 @@ With this, all existing Bookkeeper artifacts are migrated to Bookkeeper CR from 
 
   d. Sets owner references of all Pravega Cluster objects [_Controller Deployment, Services, Config Maps, SegmentStore STS, Services, Config Maps etc..._] to APIVersion "pravega.pravega.io/v1beta1" from earlier "pravega.pravega.io/v1alpha1". This makes sure on deletion of Pravega CR Object, all these artifacts are also deleted
 
+  e. Deletes and recreates Bookkeeper and Segment Store STS, since owner references on existing STS cannot be updated. 
+
 3. OpenAPIV3Schema Validation
 
 Structural schemas are a requirement for Custom Resources [_starting `apiextensions.k8s.io/v1`_], and not specifying one disables _ConversionWebhook_ feature in version `_apiextensions.k8s.io/v1beta1_`. 
@@ -87,7 +89,7 @@ See: https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/cus
 
 ### Triggering the upgrade
 
-The upgrade to Operator 0.5.0, can be triggered using the script `operatorUpgrade.sh` under `tools` folder.
+The upgrade to Operator 0.5.0, can be triggered using the script `_operatorUpgrade.sh_` under `tools` folder.
 This script patches the Pravega Cluster CRD and creates necessary K8s artifacts, needed by 0.5.0 Operator, prior to triggering the upgrade by updating the image tag in Operator deployment.
 
 ### How to check for successful upgrade completion
@@ -111,7 +113,9 @@ Once conversion completes on server, these requests should reflect appropriate v
 
 _Important Note:_
 
-**Till Pravega CR conversion has completed on Kubernetes server** (_detected by a successful_ `kubectl get/describe pravegacluster <clustername>`) **no scale/update/delete operations should be attempted on Pravega/Bookkeeper clusters as this can mess up with the conversion process and leave the cluster in an inconsistent state.**
+1. Till Pravega CR conversion has completed on Kubernetes server** (_detected by a successful_ `kubectl get/describe pravegacluster <clustername>`) **no scale/update/delete operations should be attempted on Pravega/Bookkeeper clusters as this can mess up with the conversion process and leave the cluster in an inconsistent state.
+
+2. If I/O is running on Pravega during this upgrade, for a few minutes (_till Bookkeeper and Segment Store STS/Services are recreated_) Readers/Writers may be stalled. Nevertheless they will be able to resume again, provided retries are appropriately configured and/or readers that have bailed out due to "RetriesExhaustedException" are restarted again by the client application.
 
 ### Migrating out of Pravega CR `v1alpha1`
 Operator 0.5.0 watches and reconciles only `v1beta1` Pravega CR and not `v1alpha1`. After all Pravega Clusters in a given K8s Cluster have migrated to version `v1beta1` the `served:` flag for version `v1alpha1` can be set to `false` in the [PravegaCRD](https://github.com/pravega/pravega-operator/blob/v0.5.0-rc1/tools/manifest_files/crd.yaml#L308) to indicate this is no longer a supported Pravega CR version.

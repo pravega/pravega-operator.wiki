@@ -89,7 +89,7 @@ See: https://kubernetes.io/docs/tasks/access-kubernetes-api/custom-resources/cus
 
 ### Triggering the upgrade
 
-The upgrade to Operator 0.5.0, can be triggered using the script `_operatorUpgrade.sh_` under `tools` folder.
+The upgrade to Operator 0.5.0, can be triggered using the script `operatorUpgrade.sh` under `tools` folder.
 This script patches the Pravega Cluster CRD and creates necessary K8s artifacts, needed by 0.5.0 Operator, prior to triggering the upgrade by updating the image tag in Operator deployment.
 
 ### How to check for successful upgrade completion
